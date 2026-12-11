@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meeting Timer Management</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f5f6fa;
+    padding:40px;
+}
+
+.container{
+    max-width:600px;
+    margin:auto;
+    background:white;
+    padding:30px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,.1);
+}
+
+h1{
+    text-align:center;
+}
+
+label{
+    display:block;
+    margin-top:15px;
+    font-weight:bold;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+}
+
+button{
+    padding:12px 20px;
+    margin-top:15px;
+    margin-right:10px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.start{
+    background:#28a745;
+    color:white;
+}
+
+.pause{
+    background:#ffc107;
+}
+
+.reset{
+    background:#dc3545;
+    color:white;
+}
+
+.display{
+    background:#0078d4;
+    color:white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Meeting Timer Management</h1>
+
+<label>Meeting Title</label>
+<input type="text" id="meetingTitle" value="Management Meeting">
+
+<label>Duration (Minutes)</label>
+<input type="number" id="minutes" value="15">
+
+<br>
+
+<button class="start" onclick="startTimer()">Start</button>
+<button class="pause" onclick="pauseTimer()">Pause</button>
+<button class="reset" onclick="resetTimer()">Reset</button>
+<button class="display" onclick="openDisplay()">Open Display</button>
+
+</div>
+
+<script>
+
+function saveData(data){
+    localStorage.setItem("meetingTimer",JSON.stringify(data));
+}
+
+function getData(){
+    return JSON.parse(localStorage.getItem("meetingTimer") || "{}");
+}
+
+function startTimer(){
+
+    const mins = Number(document.getElementById("minutes").value);
+    const title = document.getElementById("meetingTitle").value;
+
+    const data = {
+        title:title,
+        totalSeconds:mins*60,
+        endTime:Date.now() + (mins*60*1000),
+        running:true
+    };
+
+    saveData(data);
+}
+
+function pauseTimer(){
+
+    let data = getData();
+
+    if(!data.running) return;
+
+    const remain =
+      Math.max(0,
+      Math.floor((data.endTime - Date.now())/1000));
+
+    data.totalSeconds=remain;
+    data.running=false;
+
+    saveData(data);
+}
+
+function resetTimer(){
+
+    const mins = Number(document.getElementById("minutes").value);
+    const title = document.getElementById("meetingTitle").value;
+
+    saveData({
+        title:title,
+        totalSeconds:mins*60,
+        running:false
+    });
+}
+
+function openDisplay(){
+    window.open("display.html","_blank");
+}
+
+</script>
+
+</body>
+</html>
