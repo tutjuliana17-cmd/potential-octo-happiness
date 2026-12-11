@@ -1,257 +1,191 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Event Countdown</title>
-
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<title>Meeting Timer Display</title>
 
 <style>
 
 *{
-margin:0;
-padding:0;
-box-sizing:border-box;
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
 }
 
 body{
-
-height:100vh;
-overflow:hidden;
-font-family:Segoe UI;
-color:white;
-
-background-size:cover;
-background-position:center;
-
-display:flex;
-justify-content:center;
-align-items:center;
-text-align:center;
+    background:#0f172a;
+    color:white;
+    font-family:Segoe UI,Arial;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
 }
 
-.overlay{
-
-position:absolute;
-top:0;
-left:0;
-width:100%;
-height:100%;
-
-background:rgba(0,0,0,.55);
-
-display:flex;
-justify-content:center;
-align-items:center;
-flex-direction:column;
-}
-
-.logo{
-width:180px;
-margin-bottom:20px;
+.wrapper{
+    width:100%;
 }
 
 .title{
-font-size:60px;
-font-weight:bold;
+    font-size:3vw;
+    margin-bottom:40px;
 }
 
-.countdown{
-display:flex;
-gap:20px;
-margin-top:30px;
+.timer{
+    font-size:10vw;
+    font-weight:bold;
 }
 
-.box{
-background:rgba(255,255,255,.15);
-padding:20px;
-border-radius:15px;
-min-width:120px;
+.status{
+    margin-top:20px;
+    font-size:2vw;
+    color:#ffd700;
 }
 
-.number{
-font-size:48px;
-font-weight:bold;
+.red{
+    background:#8b0000;
 }
 
-.label{
-font-size:18px;
+.yellow{
+    background:#a67c00;
 }
 
-.message{
-margin-top:20px;
-font-size:24px;
-}
-
-.location{
-margin-top:10px;
-font-size:20px;
-}
-
-.fullscreen{
-position:absolute;
-top:20px;
-right:20px;
-padding:10px 20px;
-cursor:pointer;
-}
-
-@media(max-width:768px){
-
-.title{
-font-size:30px;
-}
-
-.countdown{
-flex-wrap:wrap;
-justify-content:center;
-}
-
-.box{
-min-width:90px;
-}
+.green{
+    background:#006400;
 }
 
 </style>
-
 </head>
 
 <body>
 
-<button class="fullscreen" onclick="goFullscreen()">
-Fullscreen
-</button>
+<div class="wrapper">
 
-<div class="overlay">
-
-<img class="logo" id="logo">
-
-<div class="title" id="title"></div>
-
-<div class="countdown">
-
-<div class="box">
-<div class="number" id="days"></div>
-<div class="label">Days</div>
+<div class="title" id="meetingTitle">
+Meeting Timer
 </div>
 
-<div class="box">
-<div class="number" id="hours"></div>
-<div class="label">Hours</div>
+<div class="timer" id="timer">
+00:00
 </div>
 
-<div class="box">
-<div class="number" id="minutes"></div>
-<div class="label">Minutes</div>
+<div class="status" id="status">
+Ready
 </div>
-
-<div class="box">
-<div class="number" id="seconds"></div>
-<div class="label">Seconds</div>
-</div>
-
-</div>
-
-<div class="message" id="message"></div>
-
-<div class="location" id="location"></div>
 
 </div>
 
 <script>
 
-let wakeLock=null;
+let announced={};
 
-async function keepAwake(){
+function speak(text){
 
-try{
-wakeLock=
-await navigator.wakeLock.request('screen');
-}catch(e){}
+    if(announced[text]) return;
+
+    announced[text]=true;
+
+    const msg=new SpeechSynthesisUtterance(text);
+    msg.lang="en-US";
+    msg.rate=1;
+
+    speechSynthesis.speak(msg);
 }
 
-keepAwake();
+function formatTime(total){
 
-document.getElementById('logo').src=
-localStorage.getItem('logo') || '';
+    const h=Math.floor(total/3600);
+    const m=Math.floor((total%3600)/60);
+    const s=total%60;
 
-document.body.style.backgroundImage=
-`url('${localStorage.getItem('background')}')`;
+    if(h>0){
+        return String(h).padStart(2,'0')+":"+
+               String(m).padStart(2,'0')+":"+
+               String(s).padStart(2,'0');
+    }
 
-document.getElementById('title').innerText=
-localStorage.getItem('title');
-
-document.getElementById('location').innerText=
-localStorage.getItem('location');
-
-document.getElementById('message').innerText=
-localStorage.getItem('message');
-
-const targetDate=
-new Date(localStorage.getItem('date'));
-
-function updateCountdown(){
-
-const now=new Date();
-
-const diff=targetDate-now;
-
-if(diff<=0){
-
-document.querySelector('.title').innerHTML=
-"HAPPY NEW YEAR";
-
-confetti({
-particleCount:500,
-spread:360
-});
-
-return;
+    return String(m).padStart(2,'0')+":"+
+           String(s).padStart(2,'0');
 }
 
-const days=Math.floor(diff/(1000*60*60*24));
+function update(){
 
-const hours=Math.floor(
-(diff%(1000*60*60*24))
-/
-(1000*60*60)
-);
+    let data=
+    JSON.parse(localStorage.getItem("meetingTimer") || "{}");
 
-const minutes=Math.floor(
-(diff%(1000*60*60))
-/
-(1000*60)
-);
+    if(!data.title) return;
 
-const seconds=Math.floor(
-(diff%(1000*60))
-/
-1000
-);
+    document.getElementById("meetingTitle").innerText=data.title;
 
-daysEl.innerText=days;
-hoursEl.innerText=hours;
-minutesEl.innerText=minutes;
-secondsEl.innerText=seconds;
+    let remaining=0;
+
+    if(data.running){
+
+        remaining=Math.max(
+            0,
+            Math.floor(
+                (data.endTime-Date.now())/1000
+            )
+        );
+
+    }else{
+
+        remaining=data.totalSeconds || 0;
+    }
+
+    document.getElementById("timer")
+        .innerText=formatTime(remaining);
+
+    if(remaining > 300){
+        document.body.className="green";
+    }
+    else if(remaining > 60){
+        document.body.className="yellow";
+    }
+    else{
+        document.body.className="red";
+    }
+
+    if(remaining===600){
+        speak("Ten minutes left");
+    }
+
+    if(remaining===300){
+        speak("Five minutes left");
+    }
+
+    if(remaining===120){
+        speak("Two minutes left");
+    }
+
+    if(remaining===60){
+        speak("One minute left");
+    }
+
+    if(remaining===30){
+        speak("Thirty seconds remaining");
+    }
+
+    if(
+        remaining<=10 &&
+        remaining>0
+    ){
+        speak(String(remaining));
+    }
+
+    if(remaining===0){
+        document.getElementById("status")
+        .innerText="TIME IS UP";
+
+        speak("Time is up");
+    }
 }
 
-const daysEl=document.getElementById('days');
-const hoursEl=document.getElementById('hours');
-const minutesEl=document.getElementById('minutes');
-const secondsEl=document.getElementById('seconds');
-
-setInterval(updateCountdown,1000);
-
-function goFullscreen(){
-
-document.documentElement.requestFullscreen();
-}
-
-setInterval(()=>{
-location.reload();
-},60000);
+setInterval(update,1000);
+update();
 
 </script>
 
