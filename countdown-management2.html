@@ -1,328 +1,149 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Event Countdown</title>
+<title>Meeting Timer Management</title>
 
 <style>
-
-*{
-    margin:0;
-    padding:0;
-   *box-sizing:border-box;
-}
-
 body{
-
- *  height:100vh;
-    overflow:hidde*;
-
-    font-family:'Segoe UI',Aria*,sans-serif;
-    color:white;
-
-   *background-size:cover;
-    backgro*nd-position:center;
-    background*repeat:no-repeat;
+    font-family: Arial, sans-serif;
+    background:#f5f6fa;
+    padding:40px;
 }
 
-.overlay{
-
-  * position:absolute;
-    inset:0;
-
-*   background:rgba(0,0,0,.45);
-
-  * display:flex;
-    flex-direction:*olumn;
-    align-items:center;
-   *justify-content:center;
-    text-a*ign:center;
-}
-
-.logo{
-
-    max-wid*h:240px;
-    max-height:140px;
-
-  * margin-bottom:25px;
-}
-
-.title{
-
- *  font-size:4rem;
-    font-weight:*00;
-}
-
-.location{
-
-    margin-top:*0px;
-    font-size:1.6rem;
-}
-
-.mes*age{
-
-    margin-top:15px;
-    fon*-size:1.3rem;
-}
-
-.countdown{
-
-    *isplay:flex;
-    gap:25px;
-    mar*in-top:40px;
-}
-
-.box{
-
-    min-wid*h:160px;
-
-    background:rgba(255,*55,255,.15);
-
+.container{
+    max-width:600px;
+    margin:auto;
+    background:white;
     padding:30px;
-  * border-radius:15px;
-
-    backdrop*filter:blur(4px);
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,.1);
 }
 
-.number{
-
-   *font-size:4rem;
-    font-weight:bo*d;
+h1{
+    text-align:center;
 }
 
-.label{
-
-    font-size:1.2re*;
+label{
+    display:block;
+    margin-top:15px;
+    font-weight:bold;
 }
 
-.controls{
-
-    position:abso*ute;
-    top:15px;
-    right:15px;*}
+input{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+}
 
 button{
-
-    padding:10px 15px;*    border:none;
-    border-radius*6px;
+    padding:12px 20px;
+    margin-top:15px;
+    margin-right:10px;
+    border:none;
+    border-radius:5px;
     cursor:pointer;
 }
 
-canvas*
-    position:absolute;
-    inset:*;
-    pointer-events:none;
+.start{
+    background:#28a745;
+    color:white;
 }
 
-@med*a(max-width:900px){
+.pause{
+    background:#ffc107;
+}
 
-    .title{
- *      font-size:2rem;
-    }
+.reset{
+    background:#dc3545;
+    color:white;
+}
 
-    .*ountdown{
-        flex-wrap:wrap;
-*       justify-content:center;
-   *}
-
-    .box{
-        min-width:110*x;
-    }
+.display{
+    background:#0078d4;
+    color:white;
 }
 </style>
 </head>
 
-<body*
+<body>
 
-<canvas id="fireworks"></canvas>*
-<div class="controls">
-*button onclick="toggleFullscreen()*>Fullscreen</button*
-</div>
+<div class="container">
 
-<div class="overlay">
+<h1>Meeting Timer Management</h1>
 
-<i*g id="logo" class="*ogo">
+<label>Meeting Title</label>
+<input type="text" id="meetingTitle" value="Management Meeting">
 
-<div id="title" class="*itle"></div>
+<label>Duration (Minutes)</label>
+<input type="number" id="minutes" value="15">
 
-<div id="location" c*ass="location"></div>
+<br>
 
-<div id="me*sage" class="message"></div>
-
-<div*class="countdown">
-
-    <div class*"box">
-        <div id="days" clas*="number">0</div>
-        <div cla*s="label">Days</div>
-    </div>
-
- *  <div class="box">
-       *<div id="hours" class="number">0*/div>
-        <div class="label">H*urs</div>
-    </div>
-
-    <div cla*s="box">
-        <div id="minutes"*class="number">0</div>
-        <di* class="label">Minutes</div>
-    <*div>
-
-    <div class="box">
-      * <div id="seconds" class="number">*</div>
-        <div class="label">*econds</div>
-    </div>
+<button class="start" onclick="startTimer()">Start</button>
+<button class="pause" onclick="pauseTimer()">Pause</button>
+<button class="reset" onclick="resetTimer()">Reset</button>
+<button class="display" onclick="openDisplay()">Open Display</button>
 
 </div>
-
-<*div>
 
 <script>
 
-const logo*localStorage.getItem("*ountdown_logo");
-const bg=localSto*age.getItem("countdown_bg");
-
-if(l*go){
-    document.getElementById("*ogo").src=logo;
+function saveData(data){
+    localStorage.setItem("meetingTimer",JSON.stringify(data));
 }
 
-if(bg){
-    doc*ment.body.style.backgroundImage=`u*l(${bg})`;
+function getData(){
+    return JSON.parse(localStorage.getItem("meetingTimer") || "{}");
 }
 
-document.getElementB*Id('title').innerHTML=
-    localSt*rage.getItem("countdown_title") ||*"Countdown";
+function startTimer(){
 
-document.getElementB*Id('location').innerHTML=
-    loca*Storage.getItem("countdown_locatio*") || "";
+    const mins = Number(document.getElementById("minutes").value);
+    const title = document.getElementById("meetingTitle").value;
 
-document.getElementById*'message').innerHTML=
-    localSto*age.getItem("countdown_message") |* "";
+    const data = {
+        title:title,
+        totalSeconds:mins*60,
+        endTime:Date.now() + (mins*60*1000),
+        running:true
+    };
 
-const targetDate=
-    new Da*e(localStorage.getItem("countdown_*ate"));
-
-let wakeLock;
-
-async func*ion preventSleep(){
-
-    try{
-    *   wakeLock=
-        await navigat*r.wakeLock.request('screen');
-    *catch(e){}
+    saveData(data);
 }
 
-preventSleep();
+function pauseTimer(){
 
-fun*tion updateCountdown(){
+    let data = getData();
 
-    const*now=new Date();
+    if(!data.running) return;
 
-    const diff=ta*getDate-now;
+    const remain =
+      Math.max(0,
+      Math.floor((data.endTime - Date.now())/1000));
 
-    if(diff<=0){
+    data.totalSeconds=remain;
+    data.running=false;
 
-  *     document.getElementById('titl*').innerHTML=
-        "🎉 HAPPY NE* YEAR 🎉";
-
-        startFireworks*);
-
-        return;
-    }
-
-    con*t days=Math.floor(diff/86400000);
-*    const hours=Math.floor(
-      * (diff%86400000)/3600000
-    );
-
- *  const minutes=Math.floor(
-      * (diff%3600000)/60000
-    );
-
-    *onst seconds=Math.floor(
-        (*iff%60000)/1000
-    );
-
-    docume*t.getElementById("days").innerHTML*days;
-    document.getElementById(*hours").innerHTML=hours;
-    docum*nt.getElementById("minutes").inner*TML=minutes;
-    document.getEleme*tById("seconds").innerHTML=seconds*
+    saveData(data);
 }
 
-setInterval(updateCountdown,10*0);
-updateCountdown();
+function resetTimer(){
 
-function t*ggleFullscreen(){
+    const mins = Number(document.getElementById("minutes").value);
+    const title = document.getElementById("meetingTitle").value;
 
-    if(!document.fullscreenElement){
-        document.documentElement.requestFullscreen();
-    }
-}
-
-const canvas=document.getElementById('fireworks');
-const ctx=canvas.getContext('2d');
-
-canvas.width=window.innerWidth;
-canvas.height=window.innerHeight;
-
-let particles=[];
-
-function startFireworks(){
-
-    setInterval(()=>{
-
-        for(let i=0;i<100;i++){
-
-            particles.push({
-
-                x:canvas.width/2,
-
-                y:canvas.height/2,
-
-                vx:(Math.random()-0.5)*12,
-
-                vy:(Math.random()-0.5)*12,
-
-                alpha:*,
-
-                color:`hsl(${Ma*h.random()*360},100%,50%)`
-
-      *     });
-        }
-
-    },400);
-}
-*function animate(){
-
-    ctx.clear*ect(0,0,canvas.width,canvas.height*;
-
-    particles.forEach((p,index)*>{
-
-        p.x+=p.vx;
-        p.y*=p.vy;
-
-        p.alpha-=0.01*
-
-        ctx.globalAlpha=p.alpha;*        ctx.fillStyle=p.color;
-
-        ctx.beginPath();
-        ctx.arc(p.x,p.y,3,0,Math.PI*2);
-        ctx.fill();
-
-        if(p.alpha<=0){
-            particles.splice(index,1);
-        }
+    saveData({
+        title:title,
+        totalSeconds:mins*60,
+        running:false
     });
-
-    requestAnimationFrame(animate);
 }
 
-animate();
-
-setInterval(()=>{
-    location.reload();
-},60000);
+function openDisplay(){
+    window.open("display.html","_blank");
+}
 
 </script>
 
