@@ -1,936 +1,328 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
 
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Countdown Display</title>
-
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+<title>Event Countdown</title>
 
 <style>
 
 *{
-margin:0;
-padding:0;
-box-sizing:border-box;
-}
-
-:root{
---gold:#d4af37;
+    margin:0;
+    padding:0;
+   *box-sizing:border-box;
 }
 
 body{
 
-font-family:'Montserrat',sans-serif;
+ *  height:100vh;
+    overflow:hidde*;
 
-background:
-radial-gradient(
-circle at top,
-#15376f,
-#081225 60%
-);
+    font-family:'Segoe UI',Aria*,sans-serif;
+    color:white;
 
-color:white;
-
-min-height:100vh;
-
-overflow:hidden;
-
-display:flex;
-justify-content:center;
-align-items:center;
-
-position:relative;
-
+   *background-size:cover;
+    backgro*nd-position:center;
+    background*repeat:no-repeat;
 }
 
-/* GOLD PARTICLES */
+.overlay{
 
-body::before{
+  * position:absolute;
+    inset:0;
 
-content:"";
+*   background:rgba(0,0,0,.45);
 
-position:absolute;
-
-inset:0;
-
-background-image:
-radial-gradient(
-var(--gold) 1px,
-transparent 1px
-);
-
-background-size:40px 40px;
-
-opacity:.15;
-
-animation:
-particlesMove
-20s linear infinite;
-
+  * display:flex;
+    flex-direction:*olumn;
+    align-items:center;
+   *justify-content:center;
+    text-a*ign:center;
 }
 
-@keyframes particlesMove{
+.logo{
 
-from{
-background-position:0 0;
-}
+    max-wid*h:240px;
+    max-height:140px;
 
-to{
-background-position:0 1000px;
-}
-
-}
-
-/* FIREWORKS */
-
-#fireworks{
-
-position:fixed;
-
-top:0;
-left:0;
-
-width:100%;
-height:100%;
-
-pointer-events:none;
-
-display:none;
-
-z-index:999;
-
-}
-
-/* HOTEL LOGO */
-
-.logo-bar{
-
-position:absolute;
-
-top:20px;
-middle:20px;
-
-z-index:20;
-
-}
-
-.logo-bar img{
-
-height:
-clamp(
-50px,
-8vw,
-100px
-);
-
-object-fit:contain;
-
-}
-
-/* CLOCK */
-
-.clock{
-
-position:absolute;
-
-top:30px;
-right:30px;
-
-font-size:
-clamp(
-1rem,
-2vw,
-1.6rem
-);
-
-font-weight:600;
-
-color:var(--gold);
-
-z-index:20;
-
-}
-
-/* FULLSCREEN BUTTON */
-
-#fullscreenBtn{
-
-position:absolute;
-
-bottom:20px;
-right:20px;
-
-background:
-rgba(212,175,55,.9);
-
-color:black;
-
-border:none;
-
-padding:12px 18px;
-
-border-radius:12px;
-
-font-weight:bold;
-
-cursor:pointer;
-
-z-index:9999;
-
-}
-
-#fullscreenBtn:hover{
-
-transform:scale(1.05);
-
-}
-
-@media(min-width:1024px){
-
-#fullscreenBtn{
-
-opacity:.15;
-
-}
-
-#fullscreenBtn:hover{
-
-opacity:1;
-
-}
-
-}
-
-/* CONTENT */
-
-.container{
-
-width:100%;
-
-max-width:1400px;
-
-padding:20px;
-
-text-align:center;
-
-position:relative;
-
-z-index:5;
-
-}
-
-.hotel-name{
-
-font-size:
-clamp(
-1rem,
-2vw,
-1.5rem
-);
-
-letter-spacing:6px;
-
-color:var(--gold);
-
-margin-bottom:20px;
-
-}
-
-.welcome{
-
-font-size:
-clamp(
-1rem,
-3vw,
-2rem
-);
-
-letter-spacing:10px;
-
-margin-bottom:15px;
-
+  * margin-bottom:25px;
 }
 
 .title{
 
-font-size:
-clamp(
-3rem,
-10vw,
-6rem
-);
-
-font-weight:700;
-
-margin-bottom:15px;
-
+ *  font-size:4rem;
+    font-weight:*00;
 }
 
-.subtitle{
+.location{
 
-font-size:
-clamp(
-1rem,
-3vw,
-2rem
-);
+    margin-top:*0px;
+    font-size:1.6rem;
+}
 
-color:var(--gold);
+.mes*age{
 
-margin-bottom:40px;
-
+    margin-top:15px;
+    fon*-size:1.3rem;
 }
 
 .countdown{
 
-display:flex;
-
-justify-content:center;
-
-align-items:center;
-
-gap:20px;
-
-flex-wrap:wrap;
-
-margin-bottom:40px;
-
+    *isplay:flex;
+    gap:25px;
+    mar*in-top:40px;
 }
 
-.time-box{
+.box{
 
-background:
-rgba(255,255,255,.08);
+    min-wid*h:160px;
 
-border:
-1px solid rgba(255,255,255,.15);
+    background:rgba(255,*55,255,.15);
 
-backdrop-filter:
-blur(10px);
+    padding:30px;
+  * border-radius:15px;
 
-border-radius:20px;
-
-padding:20px;
-
-width:
-clamp(
-90px,
-16vw,
-180px
-);
-
+    backdrop*filter:blur(4px);
 }
 
-.time-value{
+.number{
 
-font-size:
-clamp(
-2rem,
-5vw,
-4rem
-);
-
-font-weight:700;
-
-color:var(--gold);
-
-animation:
-pulse 1s infinite;
-
+   *font-size:4rem;
+    font-weight:bo*d;
 }
 
-.time-label{
+.label{
 
-margin-top:10px;
-
-font-size:
-clamp(
-.7rem,
-1vw,
-1rem
-);
-
-letter-spacing:2px;
-
+    font-size:1.2re*;
 }
 
-@keyframes pulse{
+.controls{
 
-0%{
-transform:scale(1);
+    position:abso*ute;
+    top:15px;
+    right:15px;*}
+
+button{
+
+    padding:10px 15px;*    border:none;
+    border-radius*6px;
+    cursor:pointer;
 }
 
-50%{
-transform:scale(1.08);
+canvas*
+    position:absolute;
+    inset:*;
+    pointer-events:none;
 }
 
-100%{
-transform:scale(1);
+@med*a(max-width:900px){
+
+    .title{
+ *      font-size:2rem;
+    }
+
+    .*ountdown{
+        flex-wrap:wrap;
+*       justify-content:center;
+   *}
+
+    .box{
+        min-width:110*x;
+    }
 }
-
-}
-
-.status{
-
-font-size:
-clamp(
-1rem,
-2vw,
-2rem
-);
-
-font-weight:600;
-
-text-shadow:
-0 0 15px #d4af37;
-
-margin-bottom:20px;
-
-}
-
-.footer{
-
-font-size:
-clamp(
-0.8rem,
-1.5vw,
-1.2rem
-);
-
-opacity:.9;
-
-}
-
-.happy-year{
-
-animation:
-zoomHappy 2s infinite alternate;
-
-}
-
-@keyframes zoomHappy{
-
-from{
-transform:scale(1);
-}
-
-to{
-transform:scale(1.15);
-}
-
-}
-
-body.signage{
-cursor:none;
-}
-
-@media(max-width:768px){
-
-.clock{
-
-position:static;
-
-margin-bottom:20px;
-
-}
-
-.logo-bar{
-
-top:10px;
-left:10px;
-
-}
-
-.countdown{
-
-gap:10px;
-
-}
-
-.time-box{
-
-width:110px;
-
-padding:15px;
-
-}
-
-}
-
 </style>
-
 </head>
 
-<body>
+<body*
 
-<canvas id="fireworks"></canvas>
+<canvas id="fireworks"></canvas>*
+<div class="controls">
+*button onclick="toggleFullscreen()*>Fullscreen</button*
+</div>
 
-<div class="logo-bar">
+<div class="overlay">
 
-<img
-id="hotelLogo"
-src="hotel-logo.png"
-alt="Hotel Logo">
+<i*g id="logo" class="*ogo">
+
+<div id="title" class="*itle"></div>
+
+<div id="location" c*ass="location"></div>
+
+<div id="me*sage" class="message"></div>
+
+<div*class="countdown">
+
+    <div class*"box">
+        <div id="days" clas*="number">0</div>
+        <div cla*s="label">Days</div>
+    </div>
+
+ *  <div class="box">
+       *<div id="hours" class="number">0*/div>
+        <div class="label">H*urs</div>
+    </div>
+
+    <div cla*s="box">
+        <div id="minutes"*class="number">0</div>
+        <di* class="label">Minutes</div>
+    <*div>
+
+    <div class="box">
+      * <div id="seconds" class="number">*</div>
+        <div class="label">*econds</div>
+    </div>
 
 </div>
 
-<div
-class="clock"
-id="currentClock">
-
-</div>
-  
-<div class="container">
-
-<div
-class="hotel-name"
-id="hotelName">
-
-ALOFT JAKARTA KEBON JERUK
-
-</div>
-
-<div class="welcome">
-
-WELCOME
-
-</div>
-
-<div
-class="title"
-id="mainTitle">
-
-2027
-
-</div>
-
-<div
-class="subtitle"
-id="subtitle">
-
-NEW YEAR COUNTDOWN
-
-</div>
-
-<div class="countdown">
-<!--
-<div class="time-box">
-
-<div
-class="time-value"
-id="days">
-
-0
-
-</div>
-
-<div class="time-label">
-
-DAYS
-
-</div>
-
-</div>
--->
-<div class="time-box">
-
-<div
-class="time-value"
-id="hours">
-
-0
-
-</div>
-
-<div class="time-label">
-
-HOURS
-
-</div>
-
-</div>
-
-<div class="time-box">
-
-<div
-class="time-value"
-id="minutes">
-
-0
-
-</div>
-
-<div class="time-label">
-
-MINUTES
-
-</div>
-
-</div>
-
-<div class="time-box">
-
-<div
-class="time-value"
-id="seconds">
-
-0
-
-</div>
-
-<div class="time-label">
-
-SECONDS
-
-</div>
-
-</div>
-
-</div>
-
-<div
-class="status"
-id="statusMessage">
-
-✨ EVENT STARTS SOON ✨
-
-</div>
-
-<div
-class="footer"
-id="footerText">
-
-01 JANUARY 2027 • 00:00 WIB
-
-</div>
-
-</div>
-
-<button
-id="fullscreenBtn"
-onclick="openFullscreen()">
-
-⛶ Full Screen
-
-</button>
+<*div>
 
 <script>
 
-let targetDate =
-new Date(
-"2027-01-01T00:00:00"
-).getTime();
+const logo*localStorage.getItem("*ountdown_logo");
+const bg=localSto*age.getItem("countdown_bg");
 
-/* LOAD CONFIG */
-
-function loadConfiguration(){
-
-const config =
-JSON.parse(
-localStorage.getItem(
-"countdownConfig"
-)
-);
-
-if(!config)
-return;
-
-hotelName.innerHTML =
-config.hotelName ||
-"ALOFT JAKARTA KEBON JERUK";
-
-mainTitle.innerHTML =
-config.mainTitle ||
-"2027";
-
-subtitle.innerHTML =
-config.subtitle ||
-"NEW YEAR COUNTDOWN";
-
-statusMessage.innerHTML =
-config.statusText ||
-"✨ EVENT STARTS SOON ✨";
-
-footerText.innerHTML =
-config.footer ||
-"01 JANUARY 2027 • 00:00 WIB";
-
-if(config.hotelLogo){
-
-hotelLogo.src =
-config.hotelLogo;
-
+if(l*go){
+    document.getElementById("*ogo").src=logo;
 }
 
-if(config.eventDate){
-
-targetDate =
-new Date(
-config.eventDate
-).getTime();
-
+if(bg){
+    doc*ment.body.style.backgroundImage=`u*l(${bg})`;
 }
 
+document.getElementB*Id('title').innerHTML=
+    localSt*rage.getItem("countdown_title") ||*"Countdown";
+
+document.getElementB*Id('location').innerHTML=
+    loca*Storage.getItem("countdown_locatio*") || "";
+
+document.getElementById*'message').innerHTML=
+    localSto*age.getItem("countdown_message") |* "";
+
+const targetDate=
+    new Da*e(localStorage.getItem("countdown_*ate"));
+
+let wakeLock;
+
+async func*ion preventSleep(){
+
+    try{
+    *   wakeLock=
+        await navigat*r.wakeLock.request('screen');
+    *catch(e){}
 }
 
-loadConfiguration();
+preventSleep();
 
-setInterval(
-loadConfiguration,
-30000
-);
+fun*tion updateCountdown(){
 
-/* CLOCK */
+    const*now=new Date();
 
-/*function updateClock(){
+    const diff=ta*getDate-now;
 
-currentClock.innerHTML =
+    if(diff<=0){
 
-new Date()
-.toLocaleString();
+  *     document.getElementById('titl*').innerHTML=
+        "🎉 HAPPY NE* YEAR 🎉";
 
+        startFireworks*);
+
+        return;
+    }
+
+    con*t days=Math.floor(diff/86400000);
+*    const hours=Math.floor(
+      * (diff%86400000)/3600000
+    );
+
+ *  const minutes=Math.floor(
+      * (diff%3600000)/60000
+    );
+
+    *onst seconds=Math.floor(
+        (*iff%60000)/1000
+    );
+
+    docume*t.getElementById("days").innerHTML*days;
+    document.getElementById(*hours").innerHTML=hours;
+    docum*nt.getElementById("minutes").inner*TML=minutes;
+    document.getEleme*tById("seconds").innerHTML=seconds*
 }
 
-setInterval(
-updateClock,
-1000
-);
-
-updateClock();
-
-/* COUNTDOWN */
-
-function updateCountdown(){
-
-const now =
-new Date().getTime();
-
-const distance =
-targetDate - now;
-
-if(distance <= 0){
-
-statusMessage.innerHTML =
-
-"🎉 HAPPY NEW YEAR 🎉";
-
-mainTitle.innerHTML =
-
-" 2027 ";
-
-mainTitle.classList.add(
-"happy-year"
-);
-
-document.getElementById(
-"fireworks"
-).style.display =
-"block";
-
-if(
-!window.fireworksStarted
-){
-
-window.fireworksStarted =
-true;
-
-setInterval(
-createFirework,
-400
-);
-
-}
-
-/*days.innerHTML = "0";*/
-hours.innerHTML = "0";
-minutes.innerHTML = "0";
-seconds.innerHTML = "0";
-
-return;
-
-}
-
-/*days.innerHTML =
-Math.floor(
-distance /
-(1000*60*60*24)
-);
-*/
-hours.innerHTML =
-Math.floor(
-(distance %
-(1000*60*60*24))
-/
-(1000*60*60)
-);
-
-minutes.innerHTML =
-Math.floor(
-(distance %
-(1000*60*60))
-/
-(1000*60)
-);
-
-seconds.innerHTML =
-Math.floor(
-(distance %
-(1000*60))
-/
-1000
-);
-
-}
-
-setInterval(
-updateCountdown,
-1000
-);
-
+setInterval(updateCountdown,10*0);
 updateCountdown();
 
-/* FULLSCREEN */
+function t*ggleFullscreen(){
 
-function openFullscreen(){
-
-const elem =
-document.documentElement;
-
-if(elem.requestFullscreen){
-
-elem.requestFullscreen();
-
+    if(!document.fullscreenElement){
+        document.documentElement.requestFullscreen();
+    }
 }
 
-}
+const canvas=document.getElementById('fireworks');
+const ctx=canvas.getContext('2d');
 
-document.addEventListener(
-"dblclick",
-openFullscreen
-);
-
-/* FIREWORKS */
-
-const canvas =
-document.getElementById(
-"fireworks"
-);
-
-const ctx =
-canvas.getContext(
-"2d"
-);
-
-function resizeCanvas(){
-
-canvas.width =
-window.innerWidth;
-
-canvas.height =
-window.innerHeight;
-
-}
-
-resizeCanvas();
-
-window.addEventListener(
-"resize",
-resizeCanvas
-);
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
 
 let particles=[];
 
-function createFirework(){
+function startFireworks(){
 
-const x =
-Math.random() *
-canvas.width;
+    setInterval(()=>{
 
-const y =
-Math.random() *
-(canvas.height*0.6);
+        for(let i=0;i<100;i++){
 
-for(let i=0;i<100;i++){
+            particles.push({
 
-particles.push({
+                x:canvas.width/2,
 
-x:x,
-y:y,
+                y:canvas.height/2,
 
-radius:
-Math.random()*3+1,
+                vx:(Math.random()-0.5)*12,
 
-vx:
-(Math.random()-0.5)*8,
+                vy:(Math.random()-0.5)*12,
 
-vy:
-(Math.random()-0.5)*8,
+                alpha:*,
 
-alpha:1,
+                color:`hsl(${Ma*h.random()*360},100%,50%)`
 
-color:
-`hsl(${Math.random()*360},100%,60%)`
+      *     });
+        }
 
-});
+    },400);
+}
+*function animate(){
 
+    ctx.clear*ect(0,0,canvas.width,canvas.height*;
+
+    particles.forEach((p,index)*>{
+
+        p.x+=p.vx;
+        p.y*=p.vy;
+
+        p.alpha-=0.01*
+
+        ctx.globalAlpha=p.alpha;*        ctx.fillStyle=p.color;
+
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,3,0,Math.PI*2);
+        ctx.fill();
+
+        if(p.alpha<=0){
+            particles.splice(index,1);
+        }
+    });
+
+    requestAnimationFrame(animate);
 }
 
-}
+animate();
 
-function animateFireworks(){
-
-ctx.clearRect(
-0,
-0,
-canvas.width,
-canvas.height
-);
-
-particles.forEach(
-(p,index)=>{
-
-p.x += p.vx;
-p.y += p.vy;
-
-p.alpha -= 0.01;
-
-ctx.beginPath();
-
-ctx.arc(
-p.x,
-p.y,
-p.radius,
-0,
-Math.PI*2
-);
-
-ctx.fillStyle =
-`rgba(255,255,255,${p.alpha})`;
-
-ctx.fill();
-
-if(p.alpha<=0){
-
-particles.splice(
-index,
-1
-);
-
-}
-
-});
-
-requestAnimationFrame(
-animateFireworks
-);
-
-}
-
-animateFireworks();
+setInterval(()=>{
+    location.reload();
+},60000);
 
 </script>
 
