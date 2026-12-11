@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Meeting Timer Display</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#0f172a;
+    color:white;
+    font-family:Segoe UI,Arial;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+}
+
+.wrapper{
+    width:100%;
+}
+
+.title{
+    font-size:3vw;
+    margin-bottom:40px;
+}
+
+.timer{
+    font-size:10vw;
+    font-weight:bold;
+}
+
+.status{
+    margin-top:20px;
+    font-size:2vw;
+    color:#ffd700;
+}
+
+.red{
+    background:#8b0000;
+}
+
+.yellow{
+    background:#a67c00;
+}
+
+.green{
+    background:#006400;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+<div class="title" id="meetingTitle">
+Meeting Timer
+</div>
+
+<div class="timer" id="timer">
+00:00
+</div>
+
+<div class="status" id="status">
+Ready
+</div>
+
+</div>
+
+<script>
+
+let announced={};
+
+function speak(text){
+
+    if(announced[text]) return;
+
+    announced[text]=true;
+
+    const msg=new SpeechSynthesisUtterance(text);
+    msg.lang="en-US";
+    msg.rate=1;
+
+    speechSynthesis.speak(msg);
+}
+
+function formatTime(total){
+
+    const h=Math.floor(total/3600);
+    const m=Math.floor((total%3600)/60);
+    const s=total%60;
+
+    if(h>0){
+        return String(h).padStart(2,'0')+":"+
+               String(m).padStart(2,'0')+":"+
+               String(s).padStart(2,'0');
+    }
+
+    return String(m).padStart(2,'0')+":"+
+           String(s).padStart(2,'0');
+}
+
+function update(){
+
+    let data=
+    JSON.parse(localStorage.getItem("meetingTimer") || "{}");
+
+    if(!data.title) return;
+
+    document.getElementById("meetingTitle").innerText=data.title;
+
+    let remaining=0;
+
+    if(data.running){
+
+        remaining=Math.max(
+            0,
+            Math.floor(
+                (data.endTime-Date.now())/1000
+            )
+        );
+
+    }else{
+
+        remaining=data.totalSeconds || 0;
+    }
+
+    document.getElementById("timer")
+        .innerText=formatTime(remaining);
+
+    if(remaining > 300){
+        document.body.className="green";
+    }
+    else if(remaining > 60){
+        document.body.className="yellow";
+    }
+    else{
+        document.body.className="red";
+    }
+
+    if(remaining===600){
+        speak("Ten minutes left");
+    }
+
+    if(remaining===300){
+        speak("Five minutes left");
+    }
+
+    if(remaining===120){
+        speak("Two minutes left");
+    }
+
+    if(remaining===60){
+        speak("One minute left");
+    }
+
+    if(remaining===30){
+        speak("Thirty seconds remaining");
+    }
+
+    if(
+        remaining<=10 &&
+        remaining>0
+    ){
+        speak(String(remaining));
+    }
+
+    if(remaining===0){
+        document.getElementById("status")
+        .innerText="TIME IS UP";
+
+        speak("Time is up");
+    }
+}
+
+setInterval(update,1000);
+update();
+
+</script>
+
+</body>
+</html>
