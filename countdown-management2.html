@@ -1,40 +1,80 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Countdown Management</title>
 
 <style>
 body{
-font-family:Arial;
-padding:30px;
-background:#f4f4f4;
+    font-family:Segoe UI,Arial,sans-serif;
+    background:#f4f6f9;
+    margin:0;
+    padding:30px;
 }
 
 .container{
-max-width:700px;
-margin:auto;
-background:white;
-padding:25px;
-border-radius:10px;
+    max-width:800px;
+    margin:auto;
+    background:#fff;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 5px 15px rgba(0,0,0,.15);
 }
 
-input,textarea{
-width:100%;
-padding:10px;
-margin-top:5px;
-margin-bottom:15px;
+h1{
+    text-align:center;
+    color:#333;
+}
+
+label{
+    display:block;
+    margin-top:15px;
+    font-weight:600;
+}
+
+input, textarea{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    border:1px solid #ccc;
+    border-radius:6px;
 }
 
 button{
-padding:12px 25px;
-background:#0078d7;
-color:white;
-border:none;
-cursor:pointer;
+    margin-top:20px;
+    padding:12px 25px;
+    border:none;
+    background:#0078D7;
+    color:white;
+    cursor:pointer;
+    border-radius:6px;
+}
+
+button:hover{
+    background:#0063b1;
+}
+
+.preview{
+    margin-top:20px;
+    text-align:center;
+}
+
+.preview img{
+    max-height:120px;
+    max-width:200px;
+    margin:10px;
+    border:1px solid #ddd;
+}
+
+.success{
+    color:green;
+    margin-top:15px;
+    font-weight:bold;
 }
 </style>
 </head>
+
 <body>
 
 <div class="container">
@@ -42,69 +82,99 @@ cursor:pointer;
 <h1>Countdown Management</h1>
 
 <label>Event Title</label>
-<input id="title">
+<input type="text" id="title" placeholder="New Year 2027">
 
 <label>Location</label>
-<input id="location">
+<input type="text" id="location" placeholder="Aloft Jakarta Kebon Jeruk">
 
 <label>Target Date & Time</label>
-<input type="datetime-local" id="date">
+<input type="datetime-local" id="eventDate">
 
 <label>Message</label>
-<textarea id="message"></textarea>
+<textarea id="message" rows="4"></textarea>
 
-<label>Logo Image</label>
-<input type="file" id="logo">
+<label>Upload Logo</label>
+<input type="file" id="logo" accept="image/*">
 
-<label>Background Image</label>
-<input type="file" id="bg">
+<label>Upload Background</label>
+<input type="file" id="background" accept="image/*">
 
-<button onclick="saveSettings()">Save</button>
+<button onclick="saveConfig()">Save Configuration</button>
+
+<button onclick="openDisplay()">Open Display Page</button>
+
+<div class="success" id="status"></div>
+
+<div class="preview">
+    <h3>Preview</h3>
+
+    <img id="logoPreview">
+
+    <img id="bgPreview">
+</div>
 
 </div>
 
 <script>
 
-function fileToBase64(file){
-return new Promise(resolve=>{
-const reader=new FileReader();
-reader.onload=()=>resolve(reader.result);
-reader.readAsDataURL(file);
+function toBase64(file){
+    return new Promise(resolve=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(reader.result);
+        reader.readAsDataURL(file);
+    });
+}
+
+document.getElementById('logo').addEventListener('change',e=>{
+    const file=e.target.files[0];
+    if(file){
+        document.getElementById('logoPreview').src=URL.createObjectURL(file);
+    }
 });
+
+document.getElementById('background').addEventListener('change',e=>{
+    const file=e.target.files[0];
+    if(file){
+        document.getElementById('bgPreview').src=URL.createObjectURL(file);
+    }
+});
+
+async function saveConfig(){
+
+    let logo="";
+    let background="";
+
+    const logoFile=document.getElementById('logo').files[0];
+    const bgFile=document.getElementById('background').files[0];
+
+    if(logoFile){
+        logo=await toBase64(logoFile);
+        localStorage.setItem("countdown_logo",logo);
+    }
+
+    if(bgFile){
+        background=await toBase64(bgFile);
+        localStorage.setItem("countdown_bg",background);
+    }
+
+    localStorage.setItem("countdown_title",
+        document.getElementById('title').value);
+
+    localStorage.setItem("countdown_location",
+        document.getElementById('location').value);
+
+    localStorage.setItem("countdown_message",
+        document.getElementById('message').value);
+
+    localStorage.setItem("countdown_date",
+        document.getElementById('eventDate').value);
+
+    document.getElementById("status").innerHTML=
+        "Configuration saved successfully.";
 }
 
-async function saveSettings(){
-
-const logoFile=document.getElementById('logo').files[0];
-const bgFile=document.getElementById('bg').files[0];
-
-if(logoFile){
-localStorage.setItem(
-'logo',
-await fileToBase64(logoFile)
-);
-}
-
-if(bgFile){
-localStorage.setItem(
-'background',
-await fileToBase64(bgFile)
-);
-}
-
-localStorage.setItem('title',
-document.getElementById('title').value);
-
-localStorage.setItem('location',
-document.getElementById('location').value);
-
-localStorage.setItem('date',
-document.getElementById('date').value);
-
-localStorage.setItem('message',
-document.getElementById('message').value);
-
-alert('Saved');
+function openDisplay(){
+    window.open("newyear-countdown.html","_blank");
 }
 </script>
 
