@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Countdown Management</title>
+
+<style>
+body{
+font-family:Arial;
+padding:30px;
+background:#f4f4f4;
+}
+
+.container{
+max-width:700px;
+margin:auto;
+background:white;
+padding:25px;
+border-radius:10px;
+}
+
+input,textarea{
+width:100%;
+padding:10px;
+margin-top:5px;
+margin-bottom:15px;
+}
+
+button{
+padding:12px 25px;
+background:#0078d7;
+color:white;
+border:none;
+cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>Countdown Management</h1>
+
+<label>Event Title</label>
+<input id="title">
+
+<label>Location</label>
+<input id="location">
+
+<label>Target Date & Time</label>
+<input type="datetime-local" id="date">
+
+<label>Message</label>
+<textarea id="message"></textarea>
+
+<label>Logo Image</label>
+<input type="file" id="logo">
+
+<label>Background Image</label>
+<input type="file" id="bg">
+
+<button onclick="saveSettings()">Save</button>
+
+</div>
+
+<script>
+
+function fileToBase64(file){
+return new Promise(resolve=>{
+const reader=new FileReader();
+reader.onload=()=>resolve(reader.result);
+reader.readAsDataURL(file);
+});
+}
+
+async function saveSettings(){
+
+const logoFile=document.getElementById('logo').files[0];
+const bgFile=document.getElementById('bg').files[0];
+
+if(logoFile){
+localStorage.setItem(
+'logo',
+await fileToBase64(logoFile)
+);
+}
+
+if(bgFile){
+localStorage.setItem(
+'background',
+await fileToBase64(bgFile)
+);
+}
+
+localStorage.setItem('title',
+document.getElementById('title').value);
+
+localStorage.setItem('location',
+document.getElementById('location').value);
+
+localStorage.setItem('date',
+document.getElementById('date').value);
+
+localStorage.setItem('message',
+document.getElementById('message').value);
+
+alert('Saved');
+}
+</script>
+
+</body>
+</html>
