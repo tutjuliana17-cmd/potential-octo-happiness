@@ -1,181 +1,329 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Countdown Management</title>
+
+<title>Event Countdown</title>
 
 <style>
-body{
-    font-family:Segoe UI,Arial,sans-serif;
-    background:#f4f6f9;
+
+*{
     margin:0;
-    padding:30px;
+    padding:0;
+   *box-sizing:border-box;
 }
 
-.container{
-    max-width:800px;
-    margin:auto;
-    background:#fff;
-    padding:30px;
-    border-radius:12px;
-    box-shadow:0 5px 15px rgba(0,0,0,.15);
+body{
+
+ *  height:100vh;
+    overflow:hidde*;
+
+    font-family:'Segoe UI',Aria*,sans-serif;
+    color:white;
+
+   *background-size:cover;
+    backgro*nd-position:center;
+    background*repeat:no-repeat;
 }
 
-h1{
-    text-align:center;
-    color:#333;
+.overlay{
+
+  * position:absolute;
+    inset:0;
+
+*   background:rgba(0,0,0,.45);
+
+  * display:flex;
+    flex-direction:*olumn;
+    align-items:center;
+   *justify-content:center;
+    text-a*ign:center;
 }
 
-label{
-    display:block;
+.logo{
+
+    max-wid*h:240px;
+    max-height:140px;
+
+  * margin-bottom:25px;
+}
+
+.title{
+
+ *  font-size:4rem;
+    font-weight:*00;
+}
+
+.location{
+
+    margin-top:*0px;
+    font-size:1.6rem;
+}
+
+.mes*age{
+
     margin-top:15px;
-    font-weight:600;
+    fon*-size:1.3rem;
 }
 
-input, textarea{
-    width:100%;
-    padding:10px;
-    margin-top:5px;
-    border:1px solid #ccc;
-    border-radius:6px;
+.countdown{
+
+    *isplay:flex;
+    gap:25px;
+    mar*in-top:40px;
 }
+
+.box{
+
+    min-wid*h:160px;
+
+    background:rgba(255,*55,255,.15);
+
+    padding:30px;
+  * border-radius:15px;
+
+    backdrop*filter:blur(4px);
+}
+
+.number{
+
+   *font-size:4rem;
+    font-weight:bo*d;
+}
+
+.label{
+
+    font-size:1.2re*;
+}
+
+.controls{
+
+    position:abso*ute;
+    top:15px;
+    right:15px;*}
 
 button{
-    margin-top:20px;
-    padding:12px 25px;
-    border:none;
-    background:#0078D7;
-    color:white;
+
+    padding:10px 15px;*    border:none;
+    border-radius*6px;
     cursor:pointer;
-    border-radius:6px;
 }
 
-button:hover{
-    background:#0063b1;
+canvas*
+    position:absolute;
+    inset:*;
+    pointer-events:none;
 }
 
-.preview{
-    margin-top:20px;
-    text-align:center;
-}
+@med*a(max-width:900px){
 
-.preview img{
-    max-height:120px;
-    max-width:200px;
-    margin:10px;
-    border:1px solid #ddd;
-}
+    .title{
+ *      font-size:2rem;
+    }
 
-.success{
-    color:green;
-    margin-top:15px;
-    font-weight:bold;
+    .*ountdown{
+        flex-wrap:wrap;
+*       justify-content:center;
+   *}
+
+    .box{
+        min-width:110*x;
+    }
 }
 </style>
 </head>
 
-<body>
+<body*
 
-<div class="container">
-
-<h1>Countdown Management</h1>
-
-<label>Event Title</label>
-<input type="text" id="title" placeholder="New Year 2027">
-
-<label>Location</label>
-<input type="text" id="location" placeholder="Aloft Jakarta Kebon Jeruk">
-
-<label>Target Date & Time</label>
-<input type="datetime-local" id="eventDate">
-
-<label>Message</label>
-<textarea id="message" rows="4"></textarea>
-
-<label>Upload Logo</label>
-<input type="file" id="logo" accept="image/*">
-
-<label>Upload Background</label>
-<input type="file" id="background" accept="image/*">
-
-<button onclick="saveConfig()">Save Configuration</button>
-
-<button onclick="openDisplay()">Open Display Page</button>
-
-<div class="success" id="status"></div>
-
-<div class="preview">
-    <h3>Preview</h3>
-
-    <img id="logoPreview">
-
-    <img id="bgPreview">
+<canvas id="fireworks"></canvas>*
+<div class="controls">
+*button onclick="toggleFullscreen()*>Fullscreen</button*
 </div>
 
+<div class="overlay">
+
+<i*g id="logo" class="*ogo">
+
+<div id="title" class="*itle"></div>
+
+<div id="location" c*ass="location"></div>
+
+<div id="me*sage" class="message"></div>
+
+<div*class="countdown">
+
+    <div class*"box">
+        <div id="days" clas*="number">0</div>
+        <div cla*s="label">Days</div>
+    </div>
+
+ *  <div class="box">
+       *<div id="hours" class="number">0*/div>
+        <div class="label">H*urs</div>
+    </div>
+
+    <div cla*s="box">
+        <div id="minutes"*class="number">0</div>
+        <di* class="label">Minutes</div>
+    <*div>
+
+    <div class="box">
+      * <div id="seconds" class="number">*</div>
+        <div class="label">*econds</div>
+    </div>
+
 </div>
+
+<*div>
 
 <script>
 
-function toBase64(file){
-    return new Promise(resolve=>{
-        const reader=new FileReader();
-        reader.onload=()=>resolve(reader.result);
-        reader.readAsDataURL(file);
+const logo*localStorage.getItem("*ountdown_logo");
+const bg=localSto*age.getItem("countdown_bg");
+
+if(l*go){
+    document.getElementById("*ogo").src=logo;
+}
+
+if(bg){
+    doc*ment.body.style.backgroundImage=`u*l(${bg})`;
+}
+
+document.getElementB*Id('title').innerHTML=
+    localSt*rage.getItem("countdown_title") ||*"Countdown";
+
+document.getElementB*Id('location').innerHTML=
+    loca*Storage.getItem("countdown_locatio*") || "";
+
+document.getElementById*'message').innerHTML=
+    localSto*age.getItem("countdown_message") |* "";
+
+const targetDate=
+    new Da*e(localStorage.getItem("countdown_*ate"));
+
+let wakeLock;
+
+async func*ion preventSleep(){
+
+    try{
+    *   wakeLock=
+        await navigat*r.wakeLock.request('screen');
+    *catch(e){}
+}
+
+preventSleep();
+
+fun*tion updateCountdown(){
+
+    const*now=new Date();
+
+    const diff=ta*getDate-now;
+
+    if(diff<=0){
+
+  *     document.getElementById('titl*').innerHTML=
+        "🎉 HAPPY NE* YEAR 🎉";
+
+        startFireworks*);
+
+        return;
+    }
+
+    con*t days=Math.floor(diff/86400000);
+*    const hours=Math.floor(
+      * (diff%86400000)/3600000
+    );
+
+ *  const minutes=Math.floor(
+      * (diff%3600000)/60000
+    );
+
+    *onst seconds=Math.floor(
+        (*iff%60000)/1000
+    );
+
+    docume*t.getElementById("days").innerHTML*days;
+    document.getElementById(*hours").innerHTML=hours;
+    docum*nt.getElementById("minutes").inner*TML=minutes;
+    document.getEleme*tById("seconds").innerHTML=seconds*
+}
+
+setInterval(updateCountdown,10*0);
+updateCountdown();
+
+function t*ggleFullscreen(){
+
+    if(!document.fullscreenElement){
+        document.documentElement.requestFullscreen();
+    }
+}
+
+const canvas=document.getElementById('fireworks');
+const ctx=canvas.getContext('2d');
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let particles=[];
+
+function startFireworks(){
+
+    setInterval(()=>{
+
+        for(let i=0;i<100;i++){
+
+            particles.push({
+
+                x:canvas.width/2,
+
+                y:canvas.height/2,
+
+                vx:(Math.random()-0.5)*12,
+
+                vy:(Math.random()-0.5)*12,
+
+                alpha:*,
+
+                color:`hsl(${Ma*h.random()*360},100%,50%)`
+
+      *     });
+        }
+
+    },400);
+}
+*function animate(){
+
+    ctx.clear*ect(0,0,canvas.width,canvas.height*;
+
+    particles.forEach((p,index)*>{
+
+        p.x+=p.vx;
+        p.y*=p.vy;
+
+        p.alpha-=0.01*
+
+        ctx.globalAlpha=p.alpha;*        ctx.fillStyle=p.color;
+
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,3,0,Math.PI*2);
+        ctx.fill();
+
+        if(p.alpha<=0){
+            particles.splice(index,1);
+        }
     });
+
+    requestAnimationFrame(animate);
 }
 
-document.getElementById('logo').addEventListener('change',e=>{
-    const file=e.target.files[0];
-    if(file){
-        document.getElementById('logoPreview').src=URL.createObjectURL(file);
-    }
-});
+animate();
 
-document.getElementById('background').addEventListener('change',e=>{
-    const file=e.target.files[0];
-    if(file){
-        document.getElementById('bgPreview').src=URL.createObjectURL(file);
-    }
-});
+setInterval(()=>{
+    location.reload();
+},60000);
 
-async function saveConfig(){
-
-    let logo="";
-    let background="";
-
-    const logoFile=document.getElementById('logo').files[0];
-    const bgFile=document.getElementById('background').files[0];
-
-    if(logoFile){
-        logo=await toBase64(logoFile);
-        localStorage.setItem("countdown_logo",logo);
-    }
-
-    if(bgFile){
-        background=await toBase64(bgFile);
-        localStorage.setItem("countdown_bg",background);
-    }
-
-    localStorage.setItem("countdown_title",
-        document.getElementById('title').value);
-
-    localStorage.setItem("countdown_location",
-        document.getElementById('location').value);
-
-    localStorage.setItem("countdown_message",
-        document.getElementById('message').value);
-
-    localStorage.setItem("countdown_date",
-        document.getElementById('eventDate').value);
-
-    document.getElementById("status").innerHTML=
-        "Configuration saved successfully.";
-}
-
-function openDisplay(){
-    window.open("newyear-countdown.html","_blank");
-}
 </script>
 
 </body>
